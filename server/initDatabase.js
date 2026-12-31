@@ -115,8 +115,8 @@ setTimeout(() => {
     if (err) console.error(err.message);
     console.log('Database initialization complete!');
     console.log('\nNext steps for candidates:');
-    console.log('1. Install Express: npm install express cors');
-    console.log('2. Create server.js with your API endpoints');
-    console.log('3. Update the frontend to use your API');
+    console.log('1. Start the server: npm run dev');
+    console.log('2. Build your API endpoints in server.js');
+    console.log('3. Connect the frontend to your API');
   });
 }, 1000);
