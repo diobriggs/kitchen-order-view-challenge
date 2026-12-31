@@ -88,3 +88,17 @@ Now replace the mock data with a real backend.
 - In Phase 2, check each endpoint in the browser or with curl before you connect the display
 
 Good luck!
+
+
+## API Reference
+
+| Request | Body | Success | Errors |
+|---|---|---|---|
+| `GET /api/orders` | none | `200` with all orders, oldest first, in the `Order` shape from `src/types.ts` | `500` |
+| `PATCH /api/orders/:id/status` | `{ "status": "preparing" }` | `200` with the updated order | `400` invalid input, `404` unknown order, `409` step not allowed, `500` |
+
+Orders only move one step at a time: `pending` → `preparing` → `ready`. Errors look like `{ "error": "message" }`.
+
+Run the API tests with `npm test` in the `server` folder. They use a temporary database, not `kitchen.db`.
+
+This is a local development app. It has no login or access control, and the API only listens on localhost.

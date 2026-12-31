@@ -1,3 +1,5 @@
+import type { Order } from './types'
+
 /**
  * Formats a date string into a human-readable "time ago" format
  * @param dateString - ISO date string
@@ -5,6 +7,8 @@
  */
 export function getTimeSince(dateString: string): string {
   const date = new Date(dateString)
+  if (Number.isNaN(date.getTime())) return 'Time unknown'
+
   const now = new Date()
   const seconds = Math.floor((now.getTime() - date.getTime()) / 1000)
   
@@ -23,15 +27,15 @@ export function getTimeSince(dateString: string): string {
 /**
  * Returns Tailwind classes for order status colors
  * @param status - Order status
- * @returns Tailwind class string for background color
+ * @returns Tailwind class string for background and readable text color
  */
 export function getStatusColor(status: string): string {
   const colors = {
-    pending: 'bg-yellow-400',
-    preparing: 'bg-blue-400',
-    ready: 'bg-green-400'
+    pending: 'bg-blue-700 text-white',
+    preparing: 'bg-amber-400 text-black',
+    ready: 'bg-green-700 text-white'
   }
-  return colors[status as keyof typeof colors] || 'bg-gray-400'
+  return colors[status as keyof typeof colors] || 'bg-gray-400 text-black'
 }
 
 /**
@@ -46,4 +50,27 @@ export function getStatusLabel(status: string): string {
     ready: 'Ready for Pickup'
   }
   return labels[status as keyof typeof labels] || status
+}
+
+/** The only allowed forward step from each status. The server enforces the same rule. */
+export const NEXT_STATUS: Record<Order['status'], Order['status'] | null> = {
+  pending: 'preparing',
+  preparing: 'ready',
+  ready: null
+}
+
+/**
+ * Detects allergy warnings. The data has no allergy field, so warnings only
+ * exist as free text. Matching is deliberately broad: a false alarm is safer
+ * than a missed allergy.
+ */
+export function isAllergyWarning(text: string): boolean {
+  return /allerg|anaphyla|coeliac|celiac/i.test(text)
+}
+
+/** Active (not ready) orders, oldest first. Does not modify the input. */
+export function getActiveOrders(orders: Order[]): Order[] {
+  return orders
+    .filter((order) => order.status !== 'ready')
+    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
 }

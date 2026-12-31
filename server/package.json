@@ -6,7 +6,8 @@
   "scripts": {
     "init-db": "node initDatabase.js",
     "dev": "node server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
   "dependencies": {
     "sqlite3": "^5.1.6",
